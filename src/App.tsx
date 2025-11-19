@@ -14,17 +14,9 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
-  useEffect(() => {
-    // if empty query, clear results (you may choose to show trending)
-    if (!debouncedQuery.trim()) {
-      setProducts([]);
-      setError(null);
-      setLoading(false);
-      // cancel any ongoing fetch
-      controllerRef.current?.abort();
-      return;
-    }
-
+ useEffect(() => {
+  // If search is empty → load all products
+  if (!debouncedQuery.trim()) {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -32,20 +24,39 @@ function App() {
     setLoading(true);
     setError(null);
 
-    searchProducts(debouncedQuery, controller.signal)
+    searchProducts("", controller.signal)  // ← empty query = fetch all
       .then((res) => {
         setProducts(res.products ?? []);
       })
       .catch((err) => {
-        if (err.name === "AbortError") return; // expected
+        if (err.name === "AbortError") return;
         setError(err.message ?? "Unknown error");
       })
       .finally(() => setLoading(false));
 
-    return () => {
-      controller.abort();
-    };
-  }, [debouncedQuery]);
+    return () => controller.abort();
+  }
+
+  // ---- Normal search flow below ----
+  controllerRef.current?.abort();
+  const controller = new AbortController();
+  controllerRef.current = controller;
+
+  setLoading(true);
+  setError(null);
+
+  searchProducts(debouncedQuery, controller.signal)
+    .then((res) => {
+      setProducts(res.products ?? []);
+    })
+    .catch((err) => {
+      if (err.name === "AbortError") return;
+      setError(err.message ?? "Unknown error");
+    })
+    .finally(() => setLoading(false));
+
+  return () => controller.abort();
+}, [debouncedQuery]);
 
   return (
     <>

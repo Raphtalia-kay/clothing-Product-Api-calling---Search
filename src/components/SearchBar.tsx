@@ -1,4 +1,3 @@
-
 interface Props {
   value: string;
   onChange: (v: string) => void;
@@ -11,7 +10,7 @@ const SearchBar = ({ value, onChange, placeholder = "Search clothing..." }: Prop
       <div className="relative text-gray-600">
         <input
           id="search"
-          type="search"
+          type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}

@@ -1,4 +1,3 @@
-
 import type { Product } from "../types/Product";
 
 const BASE = "https://dummyjson.com";
